@@ -1,44 +1,23 @@
 # Gebeya-Tech-E-Commerce-Full-Stack-Web-Applicaation
+
+## Next.js and MongoDB setup
+
+The deployable app is in `Frontend/`. It uses Next.js App Router API routes and Prisma with MongoDB; the old Express/MySQL server is no longer part of the runtime.
+
+1. Copy `Frontend/.env.local.example` to `Frontend/.env.local` and set `DATABASE_URL` (database `yoh_match_live`), `JWT_SECRET`, and the Stripe secrets. Keep credentials out of Git.
+2. From `Frontend/`, run `npm install`, then `npm run db:push` to create/sync the MongoDB collections and indexes, then `npm run dev`.
+3. In Vercel, import this repository and set the project root directory to `Frontend`. Add the same runtime variables in the Vercel project settings. Vercel will run the Next.js build.
+4. Configure Stripe to send `checkout.session.completed` to `/api/webhook` on the deployed domain.
+5. After creating an account, grant the initial administrator role from the project directory with `npm run db:promote-admin -- user@example.com`.
+
+To carry data over from the former MySQL database, set `LEGACY_MYSQL_URL` in the same ignored `.env.local`, run `npm run db:push`, then `npm run db:migrate:legacy` once before switching production traffic. The importer preserves user password hashes and reads existing product image files from `Backend/uploads` when available. Do not commit either connection string or an export containing user data. The legacy UI has pre-existing TypeScript errors; the build checks the new API/database layer and temporarily skips the legacy UI type-check.
+
 # Demo Video
 - https://youtu.be/vUfWiFegxes
 
 -   Setup Instructions:
 
-# Frontend Installation:
-
--   Clone the Frontend Repository
-
--   git clone https://github.com/YohanesSenbeto/Gebeya-Tech-E-Commerce-Full-Stack-Web-Application.git
-
-# Navigate to the Frontend Directory
-
--   cd frontend
-
-# Install Frontend Dependencies
-
--   npm install
-
-# Start the Frontend Development Server
-
--   npm run dev
-
-# Backend Installation:
-
-# Clone the Backend Repository
-
--   git clone https://github.com/YohanesSenbeto/Gebeya-Tech-E-Commerce-Full-Stack-Web-Application.git
-
-# Navigate to the Backend Directory
-
--   cd backend
-
-# Install Backend Dependencies
-
--   npm install
-
-# Start the Backend Server
-
--   npm start
+# Local start: `cd Frontend`, `npm install`, then `npm run dev`.
 
 # Key Achievements:
 

@@ -1,16 +1,23 @@
 import axios from 'axios';
 
-const API_URL = `${import.meta.env.VITE_BACKEND_URL}`;
+const tokenHeader = () => ({
+  'x-access-token': JSON.parse(localStorage.getItem('token') || '""'),
+});
 
-export const uploadProductImages = (images: FileList) => {
+export const uploadProductImages = (
+  productIdOrImages: number | FileList,
+  suppliedImages?: FileList,
+) => {
+  const productId = typeof productIdOrImages === "number" ? productIdOrImages : undefined;
+  const images = typeof productIdOrImages === "number" ? suppliedImages : productIdOrImages;
+  if (!images) throw new Error("Select at least one image");
   const formData = new FormData();
+  if (productId !== undefined) formData.append("productId", String(productId));
   Array.from(images).forEach(image => {
     formData.append('images', image);
   });
-  return axios.post(`${API_URL}/api/uploadMultipleImages`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+  return axios.post('/api/uploadMultipleImages', formData, {
+    headers: tokenHeader(),
   });
 };
 
@@ -20,9 +27,9 @@ export const uploadProductImages = (images: FileList) => {
     const formData = new FormData();
     formData.append('image', image);
   
-    return axios.post(`${API_URL}/api/uploadSingleImage`, formData, {
+      return axios.post('/api/uploadSingleImage', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data'
+        ...tokenHeader(),
       }
     }).then(response => {
       return response.data.url; // Assuming the response contains the URL of the uploaded image
@@ -41,16 +48,16 @@ export const uploadProductImages = (images: FileList) => {
 
 
 export const getAllImages = () => {
-  return axios.get(`${API_URL}/getAllImages`);
+  return axios.get('/api/getAllImages', { headers: tokenHeader() });
 };
 
 export const deleteImage = (id: string) => {
-  return axios.delete(`${API_URL}/deleteImage/${id}`);
+  return axios.delete(`/api/deleteImage/${id}`, { headers: tokenHeader() });
 };
 //fetchImages
 export const fetchImages = async () => {
   try {
-    const response = await axios.get(`${API_URL}/getAllImages`);
+    const response = await axios.get('/api/getAllImages', { headers: tokenHeader() });
 
     console.log(response.data);
     return response.data;

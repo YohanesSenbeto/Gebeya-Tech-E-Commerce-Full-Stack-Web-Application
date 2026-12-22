@@ -3,7 +3,10 @@ const orderService = require("../services/order.service");
 // Create the add order controller
 async function addOrder(req, res, next) {
     try {
-        const orderData = req.body;
+        const orderData = {
+            ...req.body,
+            customer_id: req.userId,
+        };
         // Create the order
         const order = await orderService.createOrder(orderData);
         if (!order) {

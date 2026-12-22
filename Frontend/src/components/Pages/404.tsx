@@ -1,10 +1,10 @@
 //404 component
 import React from 'react'
 
-function 404() {
+function NotFoundPage() {
   return (
     <div>404</div>
   )
 }
 
-export default 404
+export default NotFoundPage

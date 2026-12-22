@@ -2,7 +2,10 @@ const stripeService = require("../services/stripe.service");
 
 const createCheckoutSession = async (req, res) => {
     try {
-        const session = await stripeService.createCheckoutSession(req.body);
+        const session = await stripeService.createCheckoutSession({
+            ...req.body,
+            userId: req.userId,
+        });
         res.send({ url: session.url });
     } catch (err) {
         res.status(500).send({ error: err.message });

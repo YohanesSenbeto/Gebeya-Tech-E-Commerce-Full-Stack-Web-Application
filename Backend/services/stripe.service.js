@@ -1,15 +1,61 @@
 const Stripe = require("stripe");
 const Order = require("../models/Order");
+const { query } = require("../config/db.config");
 require("dotenv").config();
 
 const stripe = Stripe(process.env.STRIPE_KEY);
 
 const createCheckoutSession = async (data) => {
-    const cartItems = data.cartItems.map((item) => ({
-        id: item.product_id,
-        name: item.product_name,
-        qty: item.quantity,
-    }));
+    if (!Array.isArray(data.cartItems) || data.cartItems.length === 0) {
+        throw new Error("Cart is empty");
+    }
+
+    const lineItems = [];
+    const cartItems = [];
+
+    for (const item of data.cartItems) {
+        const productId = Number(item.product_id);
+        const quantity = Number(item.quantity);
+        if (!Number.isInteger(productId) || productId <= 0 ||
+            !Number.isInteger(quantity) || quantity <= 0) {
+            throw new Error("Invalid cart item");
+        }
+
+        const products = await query(
+            "SELECT product_id, product_name, description, image_url, price, stock FROM products WHERE product_id = ?",
+            [productId]
+        );
+        const product = products[0];
+        if (!product) {
+            throw new Error(`Unknown product: ${productId}`);
+        }
+        if (Number(product.stock) < quantity) {
+            throw new Error(`Insufficient stock for product: ${productId}`);
+        }
+
+        const unitAmount = Math.round(Number(product.price) * 100);
+        if (!Number.isInteger(unitAmount) || unitAmount < 0) {
+            throw new Error("Invalid product price");
+        }
+
+        cartItems.push({
+            product_id: product.product_id,
+            qty: quantity,
+        });
+        lineItems.push({
+            price_data: {
+                currency: "usd",
+                product_data: {
+                    name: product.product_name,
+                    images: product.image_url ? [product.image_url] : [],
+                    description: product.description || undefined,
+                    metadata: { id: String(product.product_id) },
+                },
+                unit_amount: unitAmount,
+            },
+            quantity,
+        });
+    }
 
     const customer = await stripe.customers.create({
         metadata: {
@@ -17,22 +63,6 @@ const createCheckoutSession = async (data) => {
             cart: JSON.stringify(cartItems),
         },
     });
-
-    const line_items = data.cartItems.map((item) => ({
-        price_data: {
-            currency: "usd",
-            product_data: {
-                name: item.product_name,
-                images: [item.image_url],
-                description: item.description,
-                metadata: {
-                    id: item.product_id,
-                },
-            },
-            unit_amount: item.price * 100,
-        },
-        quantity: item.quantity,
-    }));
 
     const session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
@@ -84,7 +114,7 @@ const createCheckoutSession = async (data) => {
         phone_number_collection: {
             enabled: true,
         },
-        line_items,
+        line_items: lineItems,
         mode: "payment",
         customer: customer.id,
         success_url: `${process.env.CLIENT_URL}/checkout-success`,
@@ -96,13 +126,16 @@ const createCheckoutSession = async (data) => {
 
 const createOrder = async (customer, data) => {
     const items = JSON.parse(customer.metadata.cart);
+    if (data.payment_status !== "paid") {
+        return;
+    }
 
     const products = items.map((item) => ({
         productId: item.product_id,
         quantity: item.qty,
     }));
 
-    const newOrder = new Order({
+    const orderData = {
         userId: customer.metadata.userId,
         customerId: data.customer,
         paymentIntentId: data.payment_intent,
@@ -111,12 +144,14 @@ const createOrder = async (customer, data) => {
         total: data.amount_total,
         shipping: data.customer_details,
         payment_status: data.payment_status,
-    });
-
-    console.log(`order is ${newOrder}`)
+    };
 
     try {
-        const savedOrder = await newOrder.save();
+        const savedOrder = await Order.findOneAndUpdate(
+            { paymentIntentId: data.payment_intent },
+            { $setOnInsert: orderData },
+            { upsert: true, new: true }
+        );
         console.log("Processed Order:", savedOrder);
     } catch (err) {
         console.log(err);
@@ -125,29 +160,26 @@ const createOrder = async (customer, data) => {
 
 const handleWebhook = async (req) => {
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-    let data;
-    let eventType;
-
-    if (webhookSecret) {
-        let event;
-        const signature = req.headers["stripe-signature"];
-        try {
-            event = stripe.webhooks.constructEvent(
-                req.body,
-                signature,
-                webhookSecret
-            );
-        } catch (err) {
-            throw new Error(
-                `Webhook signature verification failed: ${err.message}`
-            );
-        }
-        data = event.data.object;
-        eventType = event.type;
-    } else {
-        data = req.body.data.object;
-        eventType = req.body.type;
+    if (!webhookSecret) {
+        throw new Error("STRIPE_WEBHOOK_SECRET is not configured");
     }
+
+    const signature = req.headers["stripe-signature"];
+    let event;
+    try {
+        event = stripe.webhooks.constructEvent(
+            req.body,
+            signature,
+            webhookSecret
+        );
+    } catch (err) {
+        throw new Error(
+            `Webhook signature verification failed: ${err.message}`
+        );
+    }
+
+    const data = event.data.object;
+    const eventType = event.type;
 
     if (eventType === "checkout.session.completed") {
         const customer = await stripe.customers.retrieve(data.customer);

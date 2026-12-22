@@ -4,13 +4,13 @@ import Login from '../../Login';
 import AdminMenu from "../../Admin/AdminMenu/AdminMenu";
 
 interface User {
-  user_id: number;
+  user_id: string;
   full_name: string;
   email: string;
   username: string;
   phone: string;
   gender: string;
-  active_user: boolean;
+  active_user: number;
   created_at: string;
   role_name: string;
 }
@@ -18,19 +18,20 @@ interface User {
 const UsersList: React.FC = () => {
   const { isLogged, isAdmin } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
-  const backendUrl = `${import.meta.env.VITE_BACKEND_URL}`;
 
   useEffect(() => {
     const fetchUsers = async () => {
       if (isLogged && isAdmin) {
         try {
-          const response = await fetch(`${backendUrl}/api/getAllUsers`);
-          console.log(response);
+          const token = JSON.parse(localStorage.getItem("token") || '""');
+          const response = await fetch("/api/getAllUsers", {
+            headers: { "x-access-token": token },
+          });
           if (!response.ok) {
             throw new Error('Failed to fetch users');
           }
           const data = await response.json();
-          setUsers(data);
+          setUsers(data.data);
         } catch (error) {
           console.error('Error fetching users:', error);
         }
@@ -38,7 +39,7 @@ const UsersList: React.FC = () => {
     };
 
     fetchUsers();
-  }, [isLogged, isAdmin, backendUrl]);
+  }, [isLogged, isAdmin]);
 
   if (!isLogged) {
     return (

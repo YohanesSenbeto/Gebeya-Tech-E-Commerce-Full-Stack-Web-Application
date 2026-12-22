@@ -40,17 +40,6 @@ export default function Signup() {
     let loggedInUserToken = user?.user_token || "";
 
     useEffect(() => {
-        if (formData.email === "admin@admin.com") {
-            setFormData((prevState) => ({
-                ...prevState,
-                user_role_id: 2,
-            }));
-        } else {
-            setFormData((prevState) => ({
-                ...prevState,
-                user_role_id: 1,
-            }));
-        }
     }, [formData.email]);
 
     const handleChange = (

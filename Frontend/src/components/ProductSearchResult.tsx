@@ -32,7 +32,7 @@ const ProductSearchResults: React.FC = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const response = await axios.get(`http://localhost:8000/api/search`, {
+        const response = await axios.get(`/api/search`, {
           params: {
             query,
             category,

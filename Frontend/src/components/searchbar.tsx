@@ -48,7 +48,7 @@ function Searchbar() {
   const fetchSuggestions = async (query: string) => {
     setLoading(true);
     try {
-      const response = await axios.get(`http://localhost:8000/api/suggestions?query=${query}`);
+      const response = await axios.get(`/api/suggestions`, { params: { query } });
       setSuggestions(response.data);
     } catch (error) {
       console.error("Error fetching suggestions:", error);
@@ -83,7 +83,7 @@ function Searchbar() {
   <SelectContent>
     <SelectGroup>
       <SelectLabel>Categories</SelectLabel>
-      <SelectItem value="all" isSelected={true}>ALL</SelectItem>
+      <SelectItem value="all">ALL</SelectItem>
       <SelectItem value="phones">PHONES</SelectItem>
       <SelectItem value="laptops">LAPTOPS</SelectItem>
       <SelectItem value="desktops">DESKTOPS</SelectItem>

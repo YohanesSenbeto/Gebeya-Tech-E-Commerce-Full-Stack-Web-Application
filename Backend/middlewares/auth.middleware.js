@@ -24,23 +24,29 @@ const verifyToken = async (req, res, next) => {
         }
         console.log("Here is the decoded token");
         console.log(decoded);
-        req.email = decoded.email;
+        const user = decoded.user || decoded;
+        req.email = user.email;
+        req.userId = user.user_id;
         next();
     });
 };
 
 // A function to check if the user is an admin
 const isAdmin = async (req, res, next) => {
-    // let token = req.headers["x-access-token"];
-    console.log(req.email);
-    const email = req.email;
-    const user = await userService.getUserByEmail(email);
-    if (user[0].user_role_id === 2) {
-        next();
-    } else {
+    try {
+        const email = req.email;
+        const user = await userService.getUserByEmail(email);
+        if (user && Number(user.user_role_id) === 2) {
+            return next();
+        }
         return res.status(403).send({
             status: "fail",
             error: "Not an Admin!",
+        });
+    } catch (error) {
+        return res.status(500).send({
+            status: "fail",
+            error: "Authorization check failed!",
         });
     }
 };

@@ -34,13 +34,8 @@ async function createUser(UserData) {
 
         console.log(`Hashed password: ${hashedPassword}`);
 
-        let user_role_name;
-
-        if (UserData.user_role_id === 1) {
-            user_role_name = "customer";
-        } else {
-            user_role_name = "admin";
-        }
+        const user_role_name = "customer";
+        const user_role_id = 1;
 
         // Insert the remaining data into the User_info, User_pass, and User_role tables
         const query1 = `
@@ -64,11 +59,6 @@ async function createUser(UserData) {
             INSERT INTO user_roles (user_id, user_role_id,role_name) 
             VALUES (?, ?, ?)
         `;
-
-        if(user_role_name === 'admin') {
-            user_role_id = 2;
-        } else {
-            user_role_id = 1;}
 
         const result2 = await query(query2, [user_id, user_role_id, user_role_name]);
 

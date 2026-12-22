@@ -10,7 +10,7 @@ const createProduct = async (formData: any, loggedInUserToken: string): Promise<
     };
 
     try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/signup`, requestOptions);
+        const response = await fetch("/api/addProducts", requestOptions);
         if (!response.ok) {
             throw new Error(`Failed to create product: ${response.statusText}`);
         }
@@ -32,7 +32,7 @@ const getAllProducts = async (token: string): Promise<Response> => {
     };
 
     try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/getAllProducts`, requestOptions);
+        const response = await fetch("/api/getAllProducts", requestOptions);
         if (!response.ok) {
             throw new Error(`Failed to fetch products: ${response.statusText}`);
         }

@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  legacyId     Int?
+  full_name    String
+  username     String
+  email        String   @unique
+  password     String
+  gender       String?
+  phone        String?
+  active_user  Int      @default(1)
+  user_role_id Int      @default(1)
+  role_name    String   @default("customer")
+  created_at   DateTime @default(now())
+
+  @@map("users")
+}
+
+model Product {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  legacyId     Int?
+  product_name String
+  description  String
+  category     String
+  image_url    String
+  price        Float
+  stock        Int      @default(0)
+  status       String   @default("active")
+  tags         String   @default("")
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@map("products")
+}
+
+model Order {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  idempotencyKey  String   @unique
+  userId          String?
+  customerId      String?
+  paymentIntentId String?
+  products        Json?
+  subtotal        Int?
+  total           Int?
+  shipping        Json?
+  payment_status  String   @default("pending")
+  total_amount    Float?
+  status          String   @default("pending")
+  order_items     Json?
+  created_at      DateTime @default(now())
+
+  @@map("orders")
+}
+
+model Image {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  productId    String?
+  originalName String
+  mimeType     String
+  data         String
+  created_at   DateTime @default(now())
+
+  @@map("product_images")
+}

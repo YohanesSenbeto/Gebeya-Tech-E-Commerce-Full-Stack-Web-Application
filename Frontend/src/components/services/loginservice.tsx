@@ -1,6 +1,4 @@
 //loginservice.tsx
-const api_url = `http://localhost:8000`;
-
 interface LoginForm {
     email: string;
     password: string;
@@ -12,11 +10,8 @@ const logIn = async (formData: LoginForm): Promise<Response> => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
     };
-    console.log("About to send request");
-    console.log(requestOptions.body);
-    const response = await fetch(`${api_url}/api/login`, requestOptions);
+    const response = await fetch("/api/login", requestOptions);
     const data = await response.json();
-    console.log(data);
 
     if (data.status === "success") {
         const token = data.data.user_token;
@@ -25,9 +20,6 @@ const logIn = async (formData: LoginForm): Promise<Response> => {
         // Store the token and user data (e.g., in localStorage or state management)
         localStorage.setItem("token", JSON.stringify(token));
         localStorage.setItem("user", JSON.stringify(user));
-        console.log("User logged in successfully", user);
-    } else {
-        console.error("Login failed:", data.message);
     }
     return response;
 };

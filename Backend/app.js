@@ -15,19 +15,30 @@ const app = express();
 
 
 // Add the CORS middleware
-app.use(cors());
-// Set up the CORS options to allow requests from our front-end 
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || (allowedOrigins.length > 0 && allowedOrigins.includes(origin))) {
+      return callback(null, true);
+    }
+    return callback(new Error("Origin not allowed by CORS"));
+  },
+}));
 
 // Create a variable to hold our port number 
 const port = process.env.PORT;
 // Import the router 
 const router = require('./routes');
+const stripeController = require('./controllers/stripe.controller');
 
-
-
+// Stripe requires the unparsed request body for signature verification.
+app.post('/webhook', express.raw({ type: 'application/json', limit: '1mb' }), stripeController.handleWebhook);
 
 // Add the express.json middleware to the application
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 // Add the sanitizer to the express middleware 
 
 //app.use("/api/stripe", stripe);

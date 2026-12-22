@@ -12,16 +12,12 @@ const createUser = async (formData, loggedInUserToken: string) => {
         },
         body: JSON.stringify(formData),
     };
-    console.log(requestOptions);
-    console.log(import.meta.env);
-
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/signup`, requestOptions);
+    const response = await fetch("/api/signup", requestOptions);
     return response;
 };
 
 // A function to send get request to get all Users
 const getAllUsers = async (token) => {
-    console.log(token);
     const requestOptions = {
         method: "GET",
         headers: {
@@ -29,7 +25,7 @@ const getAllUsers = async (token) => {
             "x-access-token": token,
         },
     };
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/getAllUsers`, requestOptions);
+    const response = await fetch("/api/getAllUsers", requestOptions);
     return response;
 };
 

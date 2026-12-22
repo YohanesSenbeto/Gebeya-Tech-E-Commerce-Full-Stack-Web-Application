@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const orderSchema = new mongoose.Schema({
     userId: { type: String, required: true },
     customerId: { type: String, required: true },
-    paymentIntentId: { type: String, required: true },
+    paymentIntentId: { type: String, required: true, unique: true },
     products: [
         {
             productId: { type: String, required: true },

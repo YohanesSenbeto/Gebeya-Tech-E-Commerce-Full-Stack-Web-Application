@@ -12,10 +12,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import { uploadProductImages } from '../../services/imageService'
 
 
-// import product.service.js 
-import productService from '../../../services/product.service';
-// Import the useAuth hook 
-import { useAuth } from "../../../Contexts/AuthContext";
 
 interface FormData {
   name: string;
@@ -58,12 +54,8 @@ const AddProductsForm: React.FC = () => {
     if (!file) return;
 
     try {
-      const uploadFormData = new FormData();
-      uploadFormData.append('file', file);
-
-      const response = await uploadProductImages(uploadFormData);
-
-      setFormData({ ...formData, imageLink: response.data.imageUrl });
+      const response = await uploadProductImages(e.target.files as FileList);
+      setFormData({ ...formData, imageLink: response.data[0]?.url ?? "" });
       toast.success("Image uploaded successfully!", { position: "top-center", autoClose: 3000 });
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -74,7 +66,10 @@ const AddProductsForm: React.FC = () => {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:8000/api/addProducts', formData);
+      const token = JSON.parse(localStorage.getItem("token") || '""');
+      const response = await axios.post('/api/addProducts', formData, {
+        headers: { "x-access-token": token },
+      });
       console.log('Product added successfully:', response.data);
       toast.success("Product added successfully!", { position: "top-center", autoClose: 3000 });
     } catch (error) {

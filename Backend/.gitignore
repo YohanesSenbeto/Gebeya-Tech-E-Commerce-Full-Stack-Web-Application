@@ -12,6 +12,7 @@
 # misc
 .DS_Store
 .env
+db.txt
 .env.local
 .env.development.local
 .env.test.local

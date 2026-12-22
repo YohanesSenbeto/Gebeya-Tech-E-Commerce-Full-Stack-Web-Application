@@ -4,7 +4,8 @@ const express = require("express");
 const router = express.Router();
 // Import the install controller
 const installController = require("../controllers/install.controller");
+const { verifyToken, isAdmin } = require("../middlewares/auth.middleware");
 // Create a route to handle the install request on get
-router.get("/install", installController.install);
+router.get("/install", verifyToken, isAdmin, installController.install);
 // Export the router
 module.exports = router;

@@ -33,13 +33,11 @@ const PayButton: React.FC<PayButtonProps> = ({ cartItems }) => {
   
 
     const handleCheckout = () => {
-
-       
-
-  
-        axios.post(`http://localhost:8000/api/stripe/create-checkout-session`, {
+        const token = JSON.parse(localStorage.getItem("token") || '""');
+        axios.post(`/api/stripe/create-checkout-session`, {
                 cartItems,
-                
+            }, {
+                headers: { "x-access-token": token },
             }).then((response: { data: { url: string } }) => {
                 if (response.data.url) {
                     window.location.href = response.data.url;

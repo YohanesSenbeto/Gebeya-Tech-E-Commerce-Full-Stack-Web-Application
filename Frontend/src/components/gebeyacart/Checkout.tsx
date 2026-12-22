@@ -1,15 +1,7 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { loadStripe } from '@stripe/stripe-js';
 import { RootState } from "./App/store";
-import { Elements } from "@stripe/react-stripe-js";
-import CheckoutForm from "./CheckoutForm";
 import PayButton from './PayButton';
-//import stripePromise from "./stripe";
-
-
-
-const stripePromise = loadStripe('pk_test_51OVLc2HjxnpOvxRWl5YIZ6YlWUdabpFjF1hHlMRS0aNUBrY4LdCjd4jTKgvToLjzeuKhKHePgJosQokqtXu9RL8V002dPdJwiw');
 
 const Checkout: React.FC = () => {
     const cartItems = useSelector((state: RootState) => state.cart.items);
@@ -42,17 +34,12 @@ const Checkout: React.FC = () => {
                             </li>
                         ))}
                         </ul>
-                         <PayButton cartItems={cartItems} />
+                    <PayButton cartItems={cartItems} />
                     <div className="mt-4">
                         <p className="text-xl font-bold">
                             Total: ${totalPrice}
                         </p>
                     </div>
-                    <Elements stripe={stripePromise}>
-                        <CheckoutForm />
-                    <PayButton cartItems={cartItems} />
-                        </Elements>
-                        
                     </div>
                   
                     
